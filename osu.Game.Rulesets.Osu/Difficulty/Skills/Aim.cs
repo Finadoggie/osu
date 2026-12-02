@@ -58,8 +58,8 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
 
         private double calculateAdjustedDifficulty(DifficultyHitObject current)
         {
-            const double skill_multiplier_snap = 187.27;
-            const double skill_multiplier_agility = 32.5;
+            const double skill_multiplier_snap = 157.27;
+            const double skill_multiplier_agility = 31.5;
             const double skill_multiplier_flow = 251.0;
             const double skill_multiplier_spinner = 30.0;
 
@@ -73,7 +73,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
             double totalDifficulty = calculateTotalValue(snapDifficulty, agilityDifficulty, flowDifficulty);
             // double totalDifficulty = snapDifficulty;
 
-            totalDifficulty = Math.Pow(totalDifficulty, 0.84);
+            totalDifficulty = Math.Pow(totalDifficulty, 0.83);
 
             if (Mods.Any(m => m is OsuModMagnetised))
             {
@@ -88,7 +88,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
 
         private double calculateTotalValue(double snapDifficulty, double agilityDifficulty, double flowDifficulty)
         {
-            const double skill_multiplier_total = 1.18;
+            const double skill_multiplier_total = 1.52;
             const double combined_snap_norm_exponent = 1.5;
 
             // We compare flow to combined snap and agility because snap by itself doesn't have enough difficulty to be above flow on streams
