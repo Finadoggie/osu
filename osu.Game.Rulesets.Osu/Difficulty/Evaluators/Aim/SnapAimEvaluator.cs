@@ -48,7 +48,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
             }
 
             // Apply high circle size bonus
-            snapDifficulty += osuCurrObj.SmallCircleBonus * 0.9;
+            snapDifficulty += osuCurrObj.SmallCircleBonus * 1.8;
 
             return snapDifficulty;
         }
