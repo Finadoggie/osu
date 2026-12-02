@@ -33,7 +33,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
 
         private readonly List<double> sliderStrains = new List<double>();
 
-        private double strainDecay(double ms) => DiffUtils.Pow(0.2, ms / 1000);
+        private double strainDecay(double ms) => DiffUtils.Pow(0.1, ms * 100);
 
         protected override double CalculateInitialStrain(double time, DifficultyHitObject current) =>
             currentStrain * strainDecay(time - current.Previous()!.StartTime);
@@ -43,10 +43,12 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
             if (Mods.Any(m => m is OsuModAutopilot))
                 return 0;
 
-            double decay = strainDecay(((OsuDifficultyHitObject)current).AdjustedDeltaTime);
+            double difficulty = calculateAdjustedDifficulty(current);
+            // Console.WriteLine($"Diff: {10000.0 / difficulty}, Time: {((OsuDifficultyHitObject)current).AdjustedDeltaTime}");
+            double decay = strainDecay(1.0 / difficulty);
 
             currentStrain *= decay;
-            currentStrain += calculateAdjustedDifficulty(current) * (1 - decay);
+            currentStrain += difficulty;
 
             if (current.BaseObject is Slider)
                 sliderStrains.Add(currentStrain);
@@ -56,7 +58,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
 
         private double calculateAdjustedDifficulty(DifficultyHitObject current)
         {
-            const double skill_multiplier_snap = 78.3;
+            const double skill_multiplier_snap = 187.27;
             const double skill_multiplier_agility = 32.5;
             const double skill_multiplier_flow = 251.0;
             const double skill_multiplier_spinner = 30.0;
@@ -69,6 +71,9 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
             double flowDifficulty = FlowAimEvaluator.EvaluateDifficultyOf(current, IncludeSliders) * skill_multiplier_flow;
 
             double totalDifficulty = calculateTotalValue(snapDifficulty, agilityDifficulty, flowDifficulty);
+            // double totalDifficulty = snapDifficulty;
+
+            totalDifficulty = Math.Pow(totalDifficulty, 0.84);
 
             if (Mods.Any(m => m is OsuModMagnetised))
             {
@@ -231,5 +236,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
 
             return strains.Skip(skipCount).OrderByDescending(p => p.Value);
         }
+
+        private static double highBpmBonus(double ms) => 1 / (1 - DiffUtils.Pow(0.03, DiffUtils.Pow(ms / 1000, 0.65)));
     }
 }
