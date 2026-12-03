@@ -33,7 +33,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
 
         private readonly List<double> sliderStrains = new List<double>();
 
-        private double strainDecay(double ms) => DiffUtils.Pow(0.2, ms / 1000);
+        private double strainDecay(double ms) => DiffUtils.Pow(0.2, ms);
 
         protected override double CalculateInitialStrain(double time, DifficultyHitObject current) =>
             currentStrain * strainDecay(time - current.Previous()!.StartTime);
@@ -43,10 +43,11 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
             if (Mods.Any(m => m is OsuModAutopilot))
                 return 0;
 
-            double decay = strainDecay(((OsuDifficultyHitObject)current).AdjustedDeltaTime);
+            double difficulty = calculateAdjustedDifficulty(current);
+            double decay = strainDecay(0.4 * ((OsuDifficultyHitObject)current).AdjustedDeltaTime / ((OsuDifficultyHitObject)current).JumpDistance);
 
             currentStrain *= decay;
-            currentStrain += calculateAdjustedDifficulty(current) * (1 - decay);
+            currentStrain += difficulty * (1 - decay);
 
             if (current.BaseObject is Slider)
                 sliderStrains.Add(currentStrain);
@@ -58,7 +59,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
         {
             const double skill_multiplier_snap = 78.3;
             const double skill_multiplier_agility = 32.5;
-            const double skill_multiplier_flow = 251.0;
+            const double skill_multiplier_flow = 231.0;
             const double skill_multiplier_spinner = 30.0;
 
             if (current.BaseObject is Spinner)
