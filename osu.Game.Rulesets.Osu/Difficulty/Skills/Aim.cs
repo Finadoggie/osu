@@ -43,8 +43,21 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
             if (Mods.Any(m => m is OsuModAutopilot))
                 return 0;
 
+            double distance = ((OsuDifficultyHitObject)current).JumpDistance;
+            double time = ((OsuDifficultyHitObject)current).AdjustedDeltaTime;
+
+            double decaySnapDifficulty = SnapAimEvaluator.EvaluateDifficultyOf(current, IncludeSliders, true);
+            double decayRawDifficulty = distance / time;
+
+            double decayDifficulty = (decayRawDifficulty + decaySnapDifficulty) / 2.0;
+
             double difficulty = calculateAdjustedDifficulty(current);
-            double decay = ((OsuDifficultyHitObject)current).JumpDistance > 0 ? strainDecay(0.4 * ((OsuDifficultyHitObject)current).AdjustedDeltaTime / ((OsuDifficultyHitObject)current).JumpDistance) : 0;
+            double decay = decayDifficulty > 0 ? strainDecay(0.4 / decayDifficulty) : 0;
+
+            // double olddecay = Math.Round(strainDecay(time / 1000), 3);
+            // double newdecay = Math.Round(decay, 3);
+
+            // Console.WriteLine($"Old: {olddecay}, New: {newdecay}");
 
             currentStrain *= decay;
             currentStrain += difficulty * (1 - decay);
