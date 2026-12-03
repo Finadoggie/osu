@@ -44,7 +44,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
                 return 0;
 
             double difficulty = calculateAdjustedDifficulty(current);
-            double decay = strainDecay(0.4 * ((OsuDifficultyHitObject)current).AdjustedDeltaTime / ((OsuDifficultyHitObject)current).JumpDistance);
+            double decay = ((OsuDifficultyHitObject)current).JumpDistance > 0 ? strainDecay(0.4 * ((OsuDifficultyHitObject)current).AdjustedDeltaTime / ((OsuDifficultyHitObject)current).JumpDistance) : 0;
 
             currentStrain *= decay;
             currentStrain += difficulty * (1 - decay);
