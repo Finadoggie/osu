@@ -31,7 +31,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
 
         private double strainDecay(double ms) => DiffUtils.Pow(0.8, ms / 1000);
 
-        protected override double ProcessInternal(DifficultyHitObject current)
+        public override void Process(DifficultyHitObject current)
         {
             const double skill_multiplier = 2.24;
             const double reduced_difficulty_duration = 40 * 1000;
@@ -55,7 +55,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
             currentStrain *= decay;
             currentStrain += currentObjectStrain;
 
-            return currentStrain;
+            AddObjectDifficulty(currentStrain);
         }
 
         private double calculateAdjustedDifficulty(DifficultyHitObject current)

@@ -89,16 +89,13 @@ namespace osu.Game.Rulesets.Difficulty.Skills
         /// </summary>
         protected abstract double StrainValueAt(DifficultyHitObject current);
 
-        /// <summary>
-        /// Process a <see cref="DifficultyHitObject"/> and update current strain values accordingly.
-        /// </summary>
-        protected sealed override double ProcessInternal(DifficultyHitObject current)
+        public override void Process(DifficultyHitObject current)
         {
             double currentStrain = StrainValueAt(current);
 
             addStrain(currentStrain, current.StartTime);
 
-            return currentStrain;
+            AddObjectDifficulty(currentStrain);
         }
 
         /// <summary>

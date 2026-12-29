@@ -36,14 +36,14 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
         private double strainDecayBurst(double ms) => DiffUtils.Pow(0.3, ms / 1000);
         private double strainDecayStamina(double ms) => DiffUtils.Pow(0.1, DiffUtils.Pow(ms / 1000, 2.5) * 2.75);
 
-        protected override double ProcessInternal(DifficultyHitObject current)
+        public override void Process(DifficultyHitObject current)
         {
             const double total_multiplier = 1.0;
             const double burst_multiplier = 0.985;
             const double stamina_multiplier = 0.043;
 
             if (Mods.Any(m => m is OsuModRelax))
-                return 0;
+                return;
 
             double burstDifficulty = adjustDifficulty(SpeedEvaluator.EvaluateDifficultyOf(current));
             double staminaDifficulty = adjustDifficulty(StaminaEvaluator.EvaluateDifficultyOf(current));
@@ -63,7 +63,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
             if (current.BaseObject is Slider)
                 sliderStrains.Add(totalValue);
 
-            return totalValue;
+            AddObjectDifficulty(totalValue);
         }
 
         private double adjustDifficulty(double difficulty)
