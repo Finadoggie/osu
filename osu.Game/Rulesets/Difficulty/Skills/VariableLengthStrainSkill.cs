@@ -58,8 +58,6 @@ namespace osu.Game.Rulesets.Difficulty.Skills
 
         private double totalLength;
 
-        private bool strainGraphInitialized;
-
         /// <summary>
         /// Stores previous strains so that, if a high difficulty hit object is followed by a lower
         /// difficulty hit object, the high difficulty hit object gets a full strain instead of being cut short.
@@ -81,7 +79,6 @@ namespace osu.Game.Rulesets.Difficulty.Skills
             UseGeometricSumOptimisations = useGeometricSumOptimisations;
 
             maxStoredLength = 11 / Math.Log(1 / DecayWeight);
-            strainGraphInitialized = false;
         }
 
         /// <summary>
@@ -105,19 +102,6 @@ namespace osu.Game.Rulesets.Difficulty.Skills
         /// <param name="currStartTime">The start time of the current object.</param>
         private void addStrain(double currentStrain, double currStartTime)
         {
-            // If we're on the first object, set up the first section to end `MaxSectionLength` after it.
-            if (!strainGraphInitialized)
-            {
-                currentSectionBegin = currStartTime;
-                currentSectionEnd = currentSectionBegin + MaxSectionLength;
-
-                // No work is required for first object after calculating difficulty
-                currentSectionPeak = currentStrain;
-
-                strainGraphInitialized = true;
-                return;
-            }
-
             backfillPeaks(currStartTime);
 
             // If the current strain is larger than the current peak, begin a new peak
@@ -175,7 +159,8 @@ namespace osu.Game.Rulesets.Difficulty.Skills
                 }
                 else
                 {
-                    // We don't have any prior strains to take as a reference, so end the new section `MaxSectionLength` after it starts.
+                    // We don't have any prior strains to take as a reference, so start the strain graph fresh at the new object.
+                    currentSectionBegin = currStartTime;
                     currentSectionEnd = currentSectionBegin + MaxSectionLength;
                     currentSectionPeak = 0;
                 }
@@ -187,6 +172,9 @@ namespace osu.Game.Rulesets.Difficulty.Skills
         /// </summary>
         private void saveCurrentPeak(double sectionLength)
         {
+            // Skip this strain if it has no difficulty
+            if (currentSectionPeak == 0) return;
+
             if (finalPeak != null)
             {
                 strainPeaks.Remove(finalPeak.Value);
